@@ -1,0 +1,36 @@
+{
+  "name": "pmnote",
+  "version": "0.1.0",
+  "description": "Project continuity sidecar plugin with guarded helper writes.",
+  "author": {
+    "name": "Local Workspace",
+    "email": "",
+    "url": ""
+  },
+  "license": "MIT",
+  "keywords": [
+    "pmnote",
+    "continuity",
+    "mcp",
+    "sidecar"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "PMNote",
+    "shortDescription": "Guarded project continuity sidecar for long-running work.",
+    "longDescription": "PMNote stores stable background, current process, daily logs, and machine-readable state in a repo-local sidecar so sessions can recover context safely.",
+    "developerName": "Local Workspace",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Resume project continuity from PMNote before starting work.",
+      "Update PMNote after an important project decision.",
+      "Append today's delivery log with risks and next steps."
+    ],
+    "brandColor": "#2F6B5F"
+  }
+}

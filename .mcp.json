@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "pmnote": {
+      "command": "python",
+      "args": [
+        "-m",
+        "pmnote_mcp.server"
+      ],
+      "cwd": "./scripts"
+    }
+  }
+}
