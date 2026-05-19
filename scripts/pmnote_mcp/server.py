@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from dataclasses import dataclass
@@ -316,7 +317,23 @@ class MCPServer:
 
 
 def main() -> int:
-    service = PmnoteService()
+    parser = argparse.ArgumentParser(
+        description="Run the PMNote STDIO MCP server."
+    )
+    parser.add_argument(
+        "--project-root",
+        help="Optional project root. Defaults to PMNOTE_PROJECT_ROOT, then the current working directory.",
+    )
+    parser.add_argument(
+        "--actor",
+        help="Optional actor name stored in PMNote state updates.",
+    )
+    args = parser.parse_args()
+
+    service = PmnoteService(
+        project_root=Path(args.project_root).expanduser().resolve() if args.project_root else None,
+        actor=args.actor or "pmnote-mcp",
+    )
     server = MCPServer(service)
     server.serve_forever()
     return 0

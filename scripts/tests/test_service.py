@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import shutil
 import unittest
@@ -55,6 +56,14 @@ class PmnoteServiceTests(unittest.TestCase):
         self.assertTrue((sidecar_root / "config.json").exists())
         self.assertTrue((sidecar_root / "state.json").exists())
         self.assertTrue(self.service.validate()["valid"])
+
+    def test_init_seeds_update_protocol_with_operating_rules(self) -> None:
+        self.service.init(mode="hidden", versioning="tracked")
+        content = (self.project_root / ".pmnote" / "update_protocol.md").read_text(encoding="utf-8")
+
+        self.assertIn("Resume PMNote continuity before work", content)
+        self.assertIn("Run pmnote_validate after suspected manual edits", content)
+        self.assertNotIn("- Not set yet.", content)
 
     def test_init_visible_is_idempotent(self) -> None:
         first = self.service.init(mode="visible", versioning="tracked")
@@ -157,6 +166,27 @@ class PmnoteServiceTests(unittest.TestCase):
                     "handoff_notes": ["Keep revisions synced"],
                 },
             )
+
+    def test_service_defaults_project_root_to_current_working_directory(self) -> None:
+        previous_cwd = Path.cwd()
+        os.chdir(self.project_root)
+        try:
+            service = PmnoteService(clock=self.clock, actor="cwd-test")
+            self.assertEqual(service.project_root, self.project_root.resolve())
+        finally:
+            os.chdir(previous_cwd)
+
+    def test_plugin_script_cwd_falls_back_to_host_project_root_when_installed(self) -> None:
+        if not (SCRIPT_ROOT.parent.name == "pmnote" and SCRIPT_ROOT.parent.parent.name == "plugins"):
+            self.skipTest("Only applies to the repo-local Codex plugin layout.")
+
+        previous_cwd = Path.cwd()
+        os.chdir(SCRIPT_ROOT)
+        try:
+            service = PmnoteService(clock=self.clock, actor="plugin-cwd-test")
+            self.assertEqual(service.project_root, SCRIPT_ROOT.parent.parent.parent.resolve())
+        finally:
+            os.chdir(previous_cwd)
 
 
 if __name__ == "__main__":

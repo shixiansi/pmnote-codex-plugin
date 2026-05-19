@@ -80,6 +80,30 @@ LAYER_SPECS: dict[str, LayerSpec] = {
     ),
 }
 
+DEFAULT_LAYER_PAYLOADS: dict[str, dict[str, Any]] = {
+    "update_protocol": {
+        "project_rules": [
+            "Resume PMNote continuity before work when the sidecar is initialized.",
+            "Keep continuity repo-local in .pmnote or pmnote unless a project explicitly chooses another mode.",
+            "Write stable background, active state, and protocol changes through PMNote tools.",
+        ],
+        "required_checks": [
+            "Use the latest global_revision from pmnote_resume, pmnote_init, or the previous write before updating.",
+            "Append a daily log entry after meaningful decisions, risks, or delivery milestones.",
+            "Run pmnote_validate after suspected manual edits, revision conflicts, or structure drift.",
+        ],
+        "forbidden_actions": [
+            "Do not hand-edit PMNote sidecar files during normal continuity work.",
+            "Do not copy continuity content into source files or README files unless explicitly requested.",
+            "Do not use PMNote as a cross-project index or arbitrary path writer.",
+        ],
+        "handoff_notes": [
+            "Keep senior_background for stable facts, ongoing_process for current work, and daily_logs for evidence.",
+            "Update this protocol layer only when project-level continuity rules change.",
+        ],
+    },
+}
+
 DAILY_LOG_SECTIONS = (
     SectionSpec("summary", "Summary", "text"),
     SectionSpec("completed", "Completed", "list"),
@@ -135,11 +159,29 @@ class PmnoteService:
         if env_root:
             return Path(env_root).expanduser().resolve()
 
+        plugin_project_root = PmnoteService._infer_plugin_project_root()
+        cwd_root = Path.cwd().resolve()
+        if cwd_root.exists():
+            package_root = Path(__file__).resolve().parents[1]
+            plugin_root = package_root.parent
+            if cwd_root not in {package_root, plugin_root}:
+                return cwd_root
+
+        if plugin_project_root is not None:
+            return plugin_project_root
+
+        if cwd_root.exists():
+            return cwd_root
+
+        raise ValidationError("Unable to infer project root for repo-local PMNote plugin.")
+
+    @staticmethod
+    def _infer_plugin_project_root() -> Path | None:
         current = Path(__file__).resolve()
         for ancestor in current.parents:
             if ancestor.name == "pmnote" and ancestor.parent.name == "plugins":
                 return ancestor.parent.parent.resolve()
-        raise ValidationError("Unable to infer project root for repo-local PMNote plugin.")
+        return None
 
     def init(self, mode: str = "hidden", versioning: str = "tracked", actor: str | None = None) -> dict[str, Any]:
         self._validate_mode(mode)
@@ -434,6 +476,10 @@ class PmnoteService:
         return state
 
     def _render_placeholder_layer(self, spec: LayerSpec) -> str:
+        default_payload = DEFAULT_LAYER_PAYLOADS.get(spec.key)
+        if default_payload is not None:
+            return self._render_layer(spec, default_payload)
+
         placeholder_payload: dict[str, Any] = {}
         for section in spec.sections:
             if section.kind == "text":
