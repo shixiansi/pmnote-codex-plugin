@@ -1,5 +1,7 @@
 # PMNote
 
+[中文文档](./README.zh-CN.md)
+
 PMNote is a lightweight MCP server for project continuity. It stores stable background, current state, daily evidence, and machine-readable revisions in a sidecar folder instead of scattering that context across chat history.
 
 You can still keep the Codex plugin files, but the simplest V1 usage is as a plain MCP server configured in the target project's `.codex/config.toml`.
