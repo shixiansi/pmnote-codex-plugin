@@ -1,12 +1,20 @@
 {
   "mcpServers": {
     "pmnote": {
-      "command": "python",
+      "command": "npx",
       "args": [
-        "-m",
-        "pmnote_mcp.server"
+        "-y",
+        "--loglevel",
+        "silent",
+        "--package",
+        "github:shixiansi/pmnote-codex-plugin",
+        "pmnote-mcp"
       ],
-      "cwd": "./scripts"
+      "cwd": ".",
+      "env": {
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      }
     }
   }
 }

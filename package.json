@@ -1,0 +1,22 @@
+{
+  "name": "pmnote-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PMNote MCP server launcher for npx.",
+  "type": "commonjs",
+  "bin": {
+    "pmnote-mcp": "./bin/pmnote-mcp.js"
+  },
+  "files": [
+    "bin/",
+    "run_pmnote_server.py",
+    "scripts/",
+    "README.md",
+    "README.zh-CN.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shixiansi/pmnote-codex-plugin.git"
+  },
+  "license": "MIT"
+}

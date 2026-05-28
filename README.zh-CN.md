@@ -35,27 +35,48 @@ PMNote 是一个轻量级的本地 MCP server，用于维护项目连续性。�
 
 ```toml
 [mcp_servers.pmnote]
-command = "python"
-args = ["F:/path/to/pmnote/run_pmnote_server.py"]
-cwd = "."
+type = "stdio"
+command = "npx"
+args = [
+  "-y",
+  "--loglevel",
+  "silent",
+  "--package",
+  "github:shixiansi/pmnote-codex-plugin",
+  "pmnote-mcp"
+]
+cwd = "/path/to/current-project"
+
+[mcp_servers.pmnote.env]
+PYTHONUTF8 = "1"
+PYTHONIOENCODING = "utf-8"
 ```
 
 说明：
 
-- `args[0]` 指向本仓库的 [run_pmnote_server.py](./run_pmnote_server.py)。
-- `cwd = "."` 会让 PMNote 把当前项目目录当作项目根。
+- `npx` 会直接从 GitHub 安装启动器，目标项目不需要保留这个插件的本地 checkout。
+- `pmnote-mcp` 这个 npx binary 只负责把 stdio 转发给 [run_pmnote_server.py](./run_pmnote_server.py)。
+- `cwd` 会让 PMNote 把目标项目目录当作项目根。
+- 如果 `python3` 或 `python` 已经在 `PATH` 中，`PMNOTE_PYTHON` 可以不填。
 - 只有在你明确希望 PMNote 写入其它目录时，才需要设置 `PMNOTE_PROJECT_ROOT` 或使用 `--project-root`。
 
 显式指定项目根的写法：
 
 ```toml
 [mcp_servers.pmnote]
-command = "python"
+type = "stdio"
+command = "npx"
 args = [
-  "F:/path/to/pmnote/run_pmnote_server.py",
+  "-y",
+  "--loglevel",
+  "silent",
+  "--package",
+  "github:shixiansi/pmnote-codex-plugin",
+  "pmnote-mcp",
   "--project-root",
-  "F:/path/to/current-project"
+  "/path/to/current-project"
 ]
+cwd = "/path/to/current-project"
 ```
 
 ## 在 Codex 中使用
@@ -85,6 +106,7 @@ args = [
 ```powershell
 python -m unittest discover -s scripts\tests
 python run_pmnote_server.py --help
+npx -y --loglevel silent --package file:$PWD pmnote-mcp --help
 ```
 
 如果你在上层 `project_memory` 工作区验证活动插件，可以运行：

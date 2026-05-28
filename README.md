@@ -33,27 +33,48 @@ In another project's `.codex/config.toml`, add:
 
 ```toml
 [mcp_servers.pmnote]
-command = "python"
-args = ["F:/path/to/pmnote/run_pmnote_server.py"]
-cwd = "."
+type = "stdio"
+command = "npx"
+args = [
+  "-y",
+  "--loglevel",
+  "silent",
+  "--package",
+  "github:shixiansi/pmnote-codex-plugin",
+  "pmnote-mcp"
+]
+cwd = "/path/to/current-project"
+
+[mcp_servers.pmnote.env]
+PYTHONUTF8 = "1"
+PYTHONIOENCODING = "utf-8"
 ```
 
 Notes:
 
-- `args[0]` should point to this repository's [run_pmnote_server.py](./run_pmnote_server.py).
-- `cwd = "."` makes PMNote treat the current project as the project root.
+- `npx` installs the launcher directly from GitHub, so the target project does not need a local checkout of this plugin.
+- `pmnote-mcp` forwards stdio to the Python server in [run_pmnote_server.py](./run_pmnote_server.py).
+- `cwd` makes PMNote treat the target project as the project root.
+- Set `PMNOTE_PYTHON` only if neither `python3` nor `python` is on `PATH`.
 - You only need `PMNOTE_PROJECT_ROOT` if you deliberately want PMNote to write into some directory other than the current project.
 
 Optional explicit override:
 
 ```toml
 [mcp_servers.pmnote]
-command = "python"
+type = "stdio"
+command = "npx"
 args = [
-  "F:/path/to/pmnote/run_pmnote_server.py",
+  "-y",
+  "--loglevel",
+  "silent",
+  "--package",
+  "github:shixiansi/pmnote-codex-plugin",
+  "pmnote-mcp",
   "--project-root",
-  "F:/path/to/current-project"
+  "/path/to/current-project"
 ]
+cwd = "/path/to/current-project"
 ```
 
 ## How To Use In Codex
@@ -68,4 +89,5 @@ args = [
 ```powershell
 python -m unittest discover -s scripts\tests
 python run_pmnote_server.py --help
+npx -y --loglevel silent --package file:$PWD pmnote-mcp --help
 ```
